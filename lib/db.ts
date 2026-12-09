@@ -33,5 +33,4 @@ export const belumDisetor = async () => {
 export const tanggalId = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
-export const rupiah = (n: number | null | undefined) =>
-  "Rp" + Math.round(Number(n ?? 0)).toLocaleString("id-ID");
+export { rupiah } from "./rupiah";

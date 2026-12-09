@@ -21,10 +21,15 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 - `/` dashboard (owner): belum disetor PP_CASH & VIP (`belumDisetor()` di `lib/db.ts` memanggil `jnt_tunggakan`/`jnt_vip_bulan`
   dengan tanggal **besok** supaya tagihan & setoran hari ini ikut), rincian setor VIP per bulan di kartu VIP (`lib/vip.ts`,
   setoran melunasi bulan paling lama dulu, sama dengan `jnt_vip_bulan`), rincian PP_CASH per minggu mengikuti periode tagihan bang Baron (Senin–Minggu dipotong akhir bulan; `lib/ppcash.ts`, aturan lunas sama dengan `jnt_tunggakan`), 7 rekap terakhir J&T & Lion.
+  Susunan: grafik pemasukan 7 hari (`app/grafik.tsx`), lalu panel J&T (merah) di kiri dan Lion (biru) di kanan. Angka pemasukan,
+  resi, modal & topup dibaca dari teks `pesan` rekap (`lib/pesan.ts`), jadi kalau format teks WA berubah, polanya ikut diubah.
 - `/setor` (owner): tombol "sudah setor" (insert nominal ke `jnt_setoran`, jenis `pp_cash`/`vip`) + riwayat `jnt_setoran` & `jnt_setor`.
-- Semua halaman: pengingat jadwal/denda (`app/pengingat.tsx`, client) dipasang di layout; sidebar kiri di laptop, laci ☰ di HP.
-- `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", ").
-- `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`).
+- Semua halaman: pengingat jadwal/denda (`app/pengingat.tsx`, client) dipasang di layout; menu ikon di kiri (laptop) / di bawah layar (HP).
+  Tema gelap tetap, font Plus Jakarta Sans (`next/font`), warna di `:root` `app/globals.css`.
+- `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", "). Form di `app/kas/form.tsx`:
+  tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
+  Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.
+- `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`), dan daftar transaksi yang dihapus.
 - `/retur` (owner & sprinter): daftar `retur_paket` (hanya baca) + tombol "paket sudah di kios" dan nama/nomor WA seller,
   disimpan di tabel web sendiri `retur_kios` (PK `no_resi`, tanpa FK ke `retur_paket`).
 - `/rekap` (owner): rekap manual. Upload Excel mentah JMS (+ opsional daftar resi TUNAI) / Genesis → `POST /rekap/proses`

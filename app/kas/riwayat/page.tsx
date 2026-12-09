@@ -12,13 +12,16 @@ export default async function RiwayatKas({ searchParams }: PageProps<"/kas/riway
   const bulan = typeof q === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(q) ? q : hariIni().slice(0, 7);
   const { data, error } = await db
     .from("kas_harian")
-    .select("tanggal, jenis, layanan, metode, nominal")
+    .select("id, tanggal, jenis, layanan, metode, nominal, no_resi, catatan, dicatat_oleh, dihapus_at, dihapus_oleh")
     .gte("tanggal", `${bulan}-01`)
     .lt("tanggal", `${geserBulan(bulan, 1)}-01`)
     .order("tanggal", { ascending: false });
   if (error) return <p className="error">Gagal ambil data: {error.message}</p>;
 
-  const { total, per, harian } = ringkasKas(data);
+  const { total, per, harian } = ringkasKas(data.filter((r) => !r.dihapus_at));
+  const terhapus = data.filter((r) => r.dihapus_at);
+  const waktu = (iso: string) =>
+    new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso));
   const namaBulan = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${bulan}-01`));
   const selisih = total.masuk - total.keluar;
 
@@ -45,7 +48,7 @@ export default async function RiwayatKas({ searchParams }: PageProps<"/kas/riway
         </div>
       </div>
 
-      {data.length === 0 ? (
+      {data.length === terhapus.length ? (
         <p className="kosong">Belum ada catatan kas di bulan ini.</p>
       ) : (
         <>
@@ -88,6 +91,28 @@ export default async function RiwayatKas({ searchParams }: PageProps<"/kas/riway
               </tbody>
             </table>
           </div>
+        </>
+      )}
+
+      {terhapus.length > 0 && (
+        <>
+          <h2>Transaksi yang dihapus ({terhapus.length})</h2>
+          <p className="sub">Tidak dihitung di total di atas.</p>
+          <ul className="daftar">
+            {terhapus.map((r) => (
+              <li key={r.id}>
+                <div className="baris">
+                  <span>
+                    <b>{LAYANAN[r.layanan] ?? r.layanan} · {r.metode === "qris" ? "QRIS" : "Tunai"}</b>
+                    <small>{[tanggalId(r.tanggal), r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</small>
+                    {r.no_resi && <small className="resi">{r.no_resi}</small>}
+                    <small>Dihapus akun {r.dihapus_oleh} · {waktu(r.dihapus_at!)}</small>
+                  </span>
+                  <span className="angka"><s>{r.jenis === "keluar" ? "−" : "+"}{rupiah(r.nominal)}</s></span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </>

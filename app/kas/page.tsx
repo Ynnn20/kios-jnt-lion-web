@@ -3,6 +3,8 @@ import Link from "next/link";
 import { db, hariIni, rupiah, tanggalId } from "@/lib/db";
 import { rapikanResi } from "@/lib/kas";
 import { ambilPeran } from "@/lib/peran";
+import HapusKas from "./hapus";
+import FormKas, { type HasilSimpan } from "./form";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
 export const dynamic = "force-dynamic";
@@ -13,26 +15,51 @@ const PILIHAN = {
   metode: ["tunai", "qris"],
 } as const;
 
-async function simpan(form: FormData) {
+// Kesalahan dikembalikan (bukan di-throw) supaya pesannya tampil di form dan isian tidak hilang.
+async function simpan(form: FormData): Promise<HasilSimpan> {
   "use server";
-  const pilih = (k: keyof typeof PILIHAN) => {
-    const v = String(form.get(k));
-    if (!(PILIHAN[k] as readonly string[]).includes(v)) throw new Error(`Isian ${k} tidak valid`);
-    return v;
-  };
+  for (const [k, boleh] of Object.entries(PILIHAN)) {
+    if (!(boleh as readonly string[]).includes(String(form.get(k)))) return { status: "gagal", pesan: `Isian ${k} tidak valid` };
+  }
   const nominal = Number(form.get("nominal"));
-  if (!(nominal > 0)) throw new Error("Nominal harus lebih dari 0");
+  if (!Number.isFinite(nominal) || nominal <= 0) return { status: "gagal", pesan: "Nominal harus lebih dari 0" };
+  const kunci = String(form.get("kunci") ?? "");
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(kunci)) return { status: "gagal", pesan: "Muat ulang halaman, lalu coba lagi" };
+  let no_resi: string | null;
+  try {
+    no_resi = rapikanResi(String(form.get("no_resi") ?? ""));
+  } catch (e) {
+    return { status: "gagal", pesan: (e as Error).message };
+  }
   const { error } = await db.from("kas_harian").insert({
-    jenis: pilih("jenis"),
-    layanan: pilih("layanan"),
-    metode: pilih("metode"),
+    jenis: String(form.get("jenis")),
+    layanan: String(form.get("layanan")),
+    metode: String(form.get("metode")),
     nominal,
-    no_resi: rapikanResi(String(form.get("no_resi") ?? "")),
+    no_resi,
     catatan: String(form.get("catatan") ?? "").slice(0, 200) || null,
     dicatat_oleh: String(form.get("oleh") ?? "").slice(0, 50) || null,
+    kunci,
   });
-  if (error) throw new Error(error.message);
+  // 23505 = kunci sudah ada: kiriman ulang dari transaksi yang tadi sudah masuk.
+  if (error && error.code !== "23505") return { status: "gagal", pesan: `Gagal menyimpan: ${error.message}. Coba tekan Simpan lagi.` };
   revalidatePath("/kas");
+  return { status: error ? "sudah" : "ok" };
+}
+
+// Hanya ditandai terhapus: hilang dari daftar & total, tapi owner masih bisa melihatnya di Riwayat kas.
+async function hapus(id: number): Promise<string | null> {
+  "use server";
+  const peran = await ambilPeran();
+  if (!peran) return "Belum login";
+  if (!Number.isInteger(id)) return "Transaksi tidak valid";
+  let q = db.from("kas_harian").update({ dihapus_at: new Date().toISOString(), dihapus_oleh: peran }).eq("id", id).is("dihapus_at", null);
+  // Sprinter hanya boleh menghapus transaksi hari ini.
+  if (peran !== "owner") q = q.eq("tanggal", hariIni());
+  const { data, error } = await q.select("id");
+  if (error) return `Gagal menghapus: ${error.message}`;
+  revalidatePath("/kas");
+  return data.length ? null : "Transaksi sudah dihapus atau bukan transaksi hari ini. Muat ulang halaman.";
 }
 
 export default async function Kas() {
@@ -41,6 +68,7 @@ export default async function Kas() {
     .from("kas_harian")
     .select("id, jenis, layanan, metode, nominal, no_resi, catatan, dicatat_oleh")
     .eq("tanggal", tgl)
+    .is("dihapus_at", null)
     .order("dicatat_at");
   if (error) return <p className="error">Gagal ambil data: {error.message} (sudah jalankan migration kas_harian?)</p>;
 
@@ -72,54 +100,7 @@ export default async function Kas() {
       <div className="dua-kolom">
         <section>
           <h2>Catat transaksi</h2>
-          <form action={simpan}>
-            <label>
-              Jenis
-              <select name="jenis">
-                <option value="masuk">Uang masuk</option>
-                <option value="keluar">Pengeluaran</option>
-              </select>
-            </label>
-            <label>
-              Metode
-              <select name="metode">
-                <option value="tunai">Tunai</option>
-                <option value="qris">QRIS</option>
-              </select>
-            </label>
-            <label className="penuh">
-              Layanan
-              <select name="layanan">
-                <option value="jnt">J&T</option>
-                <option value="lion">Lion Parcel</option>
-                <option value="umum">Umum (karung, lakban, dll)</option>
-              </select>
-            </label>
-            <label className="penuh">
-              Nominal (Rp)
-              <input name="nominal" type="number" inputMode="numeric" min="1" required placeholder="0" />
-            </label>
-            <label className="penuh">
-              No. resi
-              <input
-                name="no_resi"
-                placeholder="opsional · lebih dari satu: pisah koma"
-                autoCapitalize="characters"
-                autoComplete="off"
-                pattern="[A-Za-z0-9,;\s]*"
-                title="Huruf dan angka saja, pisahkan beberapa resi dengan koma"
-              />
-            </label>
-            <label className="penuh">
-              Catatan
-              <input name="catatan" placeholder="opsional" />
-            </label>
-            <label className="penuh">
-              Dicatat oleh
-              <input name="oleh" placeholder="Gandi / Reno" />
-            </label>
-            <button type="submit" className="penuh">Simpan</button>
-          </form>
+          <FormKas simpan={simpan} />
         </section>
 
         <section>
@@ -130,18 +111,24 @@ export default async function Kas() {
             <div className="tabel">
               <table>
                 <thead>
-                  <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>No. resi</th><th>Catatan</th></tr>
+                  <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>No. resi</th><th>Catatan</th><th className="kolom-hapus"><span className="sr">Hapus</span></th></tr>
                 </thead>
                 <tbody>
-                  {data.map((r) => (
-                    <tr key={r.id}>
-                      <td>{LAYANAN[r.layanan] ?? r.layanan}</td>
-                      <td>{r.metode === "qris" ? "QRIS" : "Tunai"}</td>
-                      <td className={`angka ${r.jenis}`}>{r.jenis === "keluar" ? "−" : "+"}{rupiah(r.nominal)}</td>
-                      <td className="catatan resi">{r.no_resi ?? "-"}</td>
-                      <td className="catatan">{[r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</td>
-                    </tr>
-                  ))}
+                  {data.map((r) => {
+                    const nominal = `${r.jenis === "keluar" ? "−" : "+"}${rupiah(r.nominal)}`;
+                    return (
+                      <tr key={r.id}>
+                        <td>{LAYANAN[r.layanan] ?? r.layanan}</td>
+                        <td>{r.metode === "qris" ? "QRIS" : "Tunai"}</td>
+                        <td className={`angka ${r.jenis}`}>{nominal}</td>
+                        <td className="catatan resi">{r.no_resi ?? "-"}</td>
+                        <td className="catatan">{[r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</td>
+                        <td className="kolom-hapus">
+                          <HapusKas hapus={hapus.bind(null, r.id)} judul={`${LAYANAN[r.layanan] ?? r.layanan} ${nominal}`} />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
