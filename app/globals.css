@@ -1,26 +1,58 @@
 :root {
+  color-scheme: light dark;
   --merah: #c62828;
   --merah-tua: #8e0000;
   --oranye: #ef6c00;
   --hijau: #2e7d32;
   --latar: #f4f5f7;
   --kartu: #fff;
+  --kepala: #fafbfc;
   --teks: #1f2328;
   --redup: #646b73;
   --garis: #e3e5e8;
+  --ok-latar: #e8f5e9;
+  --tunggu-latar: #fff3e0;
+  --tunggu: #b45309;
+  --error-latar: #ffebee;
   --radius: 12px;
   --bayang: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+}
+
+/* Mode gelap ikut pengaturan HP/laptop. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --merah: #ef5350;
+    --merah-tua: #5a0000;
+    --oranye: #ffa040;
+    --hijau: #66bb6a;
+    --latar: #0f1115;
+    --kartu: #1a1d23;
+    --kepala: #20242b;
+    --teks: #e6e8eb;
+    --redup: #9aa1a9;
+    --garis: #2c3038;
+    --ok-latar: rgb(102 187 106 / 0.15);
+    --tunggu-latar: rgb(255 160 64 / 0.15);
+    --tunggu: #ffb74d;
+    --error-latar: rgb(239 83 80 / 0.15);
+    --bayang: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--latar); color: var(--teks); line-height: 1.45; }
 
-/* Header */
-nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 1rem; background: linear-gradient(90deg, var(--merah-tua), var(--merah)); box-shadow: 0 2px 6px rgb(0 0 0 / 0.15); }
-nav a { text-decoration: none; }
-nav .brand { color: #fff; font-weight: 800; margin-right: auto; letter-spacing: 0.2px; }
-nav a:not(.brand) { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.75rem; border-radius: 999px; }
+/* Header (merah tua di dua tema; teks selalu putih) */
+nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 0.25rem; padding: 0.5rem 1rem; background: linear-gradient(90deg, #6d0000, #b71c1c); box-shadow: 0 2px 6px rgb(0 0 0 / 0.15); }
+nav a { color: #fff; text-decoration: none; white-space: nowrap; }
+nav .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; margin-right: auto; letter-spacing: 0.2px; }
+nav .brand svg { flex: none; }
+nav a:not(.brand) { font-weight: 600; font-size: 0.95rem; padding: 0.5rem 0.75rem; border-radius: 999px; }
 nav a:not(.brand):hover, nav a:not(.brand):focus-visible { background: rgb(255 255 255 / 0.18); }
+nav a[aria-current="page"] { background: #fff; color: #b71c1c; }
+nav a[aria-current="page"]:hover { background: #fff; }
+/* Layar HP: sembunyikan teks brand supaya menu muat satu baris, logo tetap tampil. */
+@media (max-width: 440px) { nav .brand span { display: none; } }
 
 main { max-width: 720px; margin: 0 auto; padding: 1rem 1rem 3rem; }
 h1 { font-size: 1.35rem; margin: 0.5rem 0 0.1rem; }
@@ -44,8 +76,8 @@ summary::after { content: "›"; color: var(--redup); font-size: 1.3rem; line-he
 details[open] summary::after { transform: rotate(90deg); }
 details[open] summary { border-bottom: 1px solid var(--garis); }
 .badge { margin-left: auto; font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
-.badge.ok { background: #e8f5e9; color: var(--hijau); }
-.badge.tunggu { background: #fff3e0; color: #b45309; }
+.badge.ok { background: var(--ok-latar); color: var(--hijau); }
+.badge.tunggu { background: var(--tunggu-latar); color: var(--tunggu); }
 pre { margin: 0; padding: 0.75rem 1rem 1rem; white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; }
 .kosong { color: var(--redup); background: var(--kartu); border-radius: var(--radius); padding: 1rem; text-align: center; }
 
@@ -53,20 +85,21 @@ pre { margin: 0; padding: 0.75rem 1rem 1rem; white-space: pre-wrap; font-family:
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; background: var(--kartu); padding: 1rem; border-radius: var(--radius); box-shadow: var(--bayang); }
 form .penuh { grid-column: 1 / -1; }
 label { display: grid; gap: 0.25rem; font-size: 0.8rem; font-weight: 600; color: var(--redup); }
-input, select, button { font: inherit; min-height: 44px; padding: 0.55rem 0.7rem; border: 1px solid var(--garis); border-radius: 8px; background: #fff; color: var(--teks); width: 100%; }
+input, select, button { font: inherit; min-height: 44px; padding: 0.55rem 0.7rem; border: 1px solid var(--garis); border-radius: 8px; background: var(--kartu); color: var(--teks); width: 100%; }
 input:focus, select:focus { outline: 2px solid var(--merah); outline-offset: 0; border-color: transparent; }
 input[name="nominal"] { font-size: 1.2rem; font-weight: 700; }
-button { background: var(--merah); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
-button:hover { background: var(--merah-tua); }
+/* Tombol pakai merah tetap supaya teks putih tetap kontras di mode gelap. */
+button { background: #c62828; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+button:hover { background: #8e0000; }
 
 /* Tabel kas */
 .tabel { overflow-x: auto; margin-top: 0.75rem; border-radius: var(--radius); box-shadow: var(--bayang); }
 table { width: 100%; border-collapse: collapse; background: var(--kartu); font-size: 0.9rem; }
 td, th { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--garis); text-align: left; white-space: nowrap; }
-th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3px; color: var(--redup); background: #fafbfc; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3px; color: var(--redup); background: var(--kepala); }
 td.angka { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 td.catatan { white-space: normal; color: var(--redup); }
 .masuk { color: var(--hijau); }
 .keluar { color: var(--merah); }
 
-.error { color: var(--merah); background: #ffebee; padding: 0.75rem 1rem; border-radius: var(--radius); }
+.error { color: var(--merah); background: var(--error-latar); padding: 0.75rem 1rem; border-radius: var(--radius); }
