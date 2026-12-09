@@ -1,4 +1,4 @@
-import { db, hariIni, rupiah } from "@/lib/db";
+import { db, hariIni, rupiah, tanggalId } from "@/lib/db";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
 export const dynamic = "force-dynamic";
@@ -19,20 +19,22 @@ export default async function Dashboard() {
   const t = tunggak.data as { tunggakan: number; hari: number; sejak: string | null; setor_terakhir: string | null };
   const v = vip.data as { vip_bulan: number; vip_lalu: number };
   const tagihanHariIni = (jnt.data as Rekap[]).find((r) => r.tanggal === tgl)?.tagihan ?? 0;
+  const belumSetor = Number(t.tunggakan) + Number(tagihanHariIni);
 
   return (
     <>
-      <h1>Dashboard {tgl}</h1>
+      <h1>Dashboard</h1>
+      <p className="sub">{tanggalId(tgl)}</p>
       <div className="cards">
-        <div className="card">
-          <small>PP_CASH belum disetor</small>
-          <b>{rupiah(Number(t.tunggakan) + Number(tagihanHariIni))}</b>
+        <div className={`card ${belumSetor > 0 ? "merah" : "hijau"}`}>
+          <div className="label">PP_CASH belum disetor</div>
+          <b>{rupiah(belumSetor)}</b>
           <small>
             {t.sejak ? `sejak ${t.sejak}` : "tidak ada tunggakan"} · setor terakhir {t.setor_terakhir ?? "-"}
           </small>
         </div>
         <div className="card">
-          <small>Setor VIP belum disetor</small>
+          <div className="label">Setor VIP belum disetor</div>
           <b>{rupiah(Number(v.vip_bulan) + Number(v.vip_lalu))}</b>
           <small>belum termasuk VIP hari ini</small>
         </div>
@@ -47,11 +49,14 @@ function RekapList({ judul, rows }: { judul: string; rows: Rekap[] }) {
   return (
     <>
       <h2>{judul}</h2>
-      {rows.length === 0 && <p>Belum ada rekap.</p>}
+      {rows.length === 0 && <p className="kosong">Belum ada rekap.</p>}
       {rows.map((r) => (
         <details key={r.tanggal}>
           <summary>
-            {r.tanggal} {r.terkirim_at ? "✅ WA terkirim" : "⏳ belum terkirim"}
+            {tanggalId(r.tanggal)}
+            <span className={`badge ${r.terkirim_at ? "ok" : "tunggu"}`}>
+              {r.terkirim_at ? "✓ WA terkirim" : "Belum terkirim"}
+            </span>
           </summary>
           <pre>{r.pesan}</pre>
         </details>

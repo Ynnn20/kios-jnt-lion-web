@@ -12,6 +12,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id">
       <body>
         <nav>
+          <Link href="/" className="brand">Kios J&T · Lion</Link>
           <Link href="/">Dashboard</Link>
           <Link href="/kas">Kas Harian</Link>
         </nav>
