@@ -27,6 +27,7 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 - `/setor` (owner): tombol "sudah setor" (insert nominal ke `jnt_setoran`, jenis `pp_cash`/`vip`) + riwayat `jnt_setoran` & `jnt_setor`.
 - Semua halaman: pengingat jadwal/denda (`app/pengingat.tsx`, client) dipasang di layout; menu ikon di kiri (laptop) / di bawah layar (HP).
   Tema gelap tetap, font Plus Jakarta Sans (`next/font`), warna di `:root` `app/globals.css`.
+- `/beranda` (halaman awal sprinter): kas hari ini + tugas tertunda (retur & stok).
 - `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", "). Form di `app/kas/form.tsx`:
   tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
   Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.
@@ -35,6 +36,10 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
   chat WA seller, seller bisa dipilih ulang. `retur_paket` hanya dibaca; status disimpan di tabel web sendiri `retur_kios`
   (PK `no_resi`, tanpa FK; langkah = kolom waktu `sudah_di_kios_at`/`dihubungi_at`/`selesai_at`, lihat `langkah()` di `lib/retur.ts`).
   Retur J&T yang dikirim sebelum akun baru (`MULAI_AKUN_BARU` = 5 Des 2026) tidak ditampilkan.
+- `/bagging` (owner & sprinter): cek bagging J&T. Upload ekspor JMS → `POST /bagging/proses` → resi yang belum Scan Pack (`lib/bagging.ts`).
+  Tidak disimpan ke database. Format ekspor riwayat scan JMS **belum pernah dicocokkan dengan file asli** (pencarian teks "scan pack"/"bagging").
+- `/stok` (owner & sprinter): kondisi barang operasional (Aman/Menipis/Habis) di tabel web `stok_kios`; tambah/hapus barang khusus owner.
+  Yang menipis/habis tampil di dashboard owner.
 - `/rekap` (owner): rekap manual. Upload Excel mentah JMS (+ opsional daftar resi TUNAI) / Genesis → `POST /rekap/proses`
   → teks WA + Excel rekap untuk diunduh. **Tidak menulis** ke tabel rekap. Logika = port `rekap_jnt.py` (mode harian) dan
   `rekap_lion.py` di `lib/rekap/` (exceljs); kalau skrip Python berubah, port ini ikut diubah dan tes kecocokan dijalankan.

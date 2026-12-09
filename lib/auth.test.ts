@@ -31,8 +31,11 @@ test("sesi", () => {
 
 test("bolehBuka", () => {
   assert.equal(bolehBuka("owner", "/setor"), true);
+  assert.equal(bolehBuka("sprinter", "/beranda"), true);
   assert.equal(bolehBuka("sprinter", "/kas"), true);
   assert.equal(bolehBuka("sprinter", "/retur"), true);
+  assert.equal(bolehBuka("sprinter", "/stok"), true);
+  assert.equal(bolehBuka("sprinter", "/bagging/proses"), true);
   assert.equal(bolehBuka("sprinter", "/"), false);
   assert.equal(bolehBuka("sprinter", "/setor"), false);
   assert.equal(bolehBuka("sprinter", "/kas/riwayat"), false);

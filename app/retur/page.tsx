@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { ambilPeran } from "@/lib/peran";
-import { langkah, MULAI_AKUN_BARU, nomorWa, rapikanNomor, umurHari, type PaketRetur } from "@/lib/retur";
+import { langkah, nomorWa, rapikanNomor, umurHari, type PaketRetur } from "@/lib/retur";
+import { ambilRetur } from "@/lib/retur-db";
 import DaftarRetur, { type Seller } from "./daftar";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
@@ -48,40 +49,18 @@ async function simpanSeller(resi: string, nama: string, nomor: string) {
 const jamWib = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 
-type Kios = {
-  no_resi: string;
-  sudah_di_kios_at: string | null;
-  dihubungi_at: string | null;
-  selesai_at: string | null;
-  nama_seller: string | null;
-  no_seller: string | null;
-};
-
 export default async function Retur() {
-  const [retur, kios] = await Promise.all([
-    db
-      .from("retur_paket")
-      .select("no_resi, layanan, tgl_kirim, tujuan, info, tgl_retur")
-      .or(`layanan.neq.jnt,tgl_kirim.is.null,tgl_kirim.gte.${MULAI_AKUN_BARU}`)
-      .order("tgl_retur", { ascending: false, nullsFirst: true })
-      .limit(500),
-    db
-      .from("retur_kios")
-      .select("no_resi, sudah_di_kios_at, dihubungi_at, selesai_at, nama_seller, no_seller")
-      .order("diubah_at", { ascending: false })
-      .limit(1000),
-  ]);
-  if (retur.error || kios.error) return <p className="error">Gagal ambil data: {(retur.error ?? kios.error)!.message}</p>;
+  const retur = await ambilRetur();
+  if (retur.error) return <p className="error">Gagal ambil data: {retur.error}</p>;
 
-  const status = new Map((kios.data as Kios[]).map((k) => [k.no_resi, k]));
   // Seller yang pernah diisi, satu per nomor WA (nama terbaru), untuk dipilih lagi tanpa mengetik.
   const seller = new Map<string, Seller>();
-  for (const k of kios.data as Kios[]) {
+  for (const k of retur.kios) {
     if (k.no_seller && !seller.has(nomorWa(k.no_seller))) seller.set(nomorWa(k.no_seller), { nama: k.nama_seller, nomor: k.no_seller });
   }
 
-  const paket: PaketRetur[] = retur.data.map((r) => {
-    const k = status.get(r.no_resi);
+  const paket: PaketRetur[] = retur.paket.map((r) => {
+    const k = r.kios;
     const sejak = k?.sudah_di_kios_at ?? r.tgl_retur;
     return {
       resi: r.no_resi,

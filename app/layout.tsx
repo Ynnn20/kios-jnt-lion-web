@@ -18,16 +18,21 @@ export const viewport: Viewport = { themeColor: "#0b101a", viewportFit: "cover" 
 
 const MENU = {
   owner: [
-    { href: "/", label: "Dashboard" },
+    { href: "/", label: "Beranda" },
     { href: "/setor", label: "Setor" },
     { href: "/kas", label: "Kas" },
     { href: "/retur", label: "Retur" },
+    { href: "/bagging", label: "Bagging" },
+    { href: "/stok", label: "Stok" },
     { href: "/rekap", label: "Rekap" },
     { href: "/tarif", label: "Tarif" },
   ],
   sprinter: [
-    { href: "/kas", label: "Kas Harian" },
+    { href: "/beranda", label: "Beranda" },
+    { href: "/kas", label: "Kas" },
     { href: "/retur", label: "Retur" },
+    { href: "/bagging", label: "Bagging" },
+    { href: "/stok", label: "Stok" },
   ],
 };
 
