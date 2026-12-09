@@ -10,12 +10,22 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 - Next.js 16 (App Router, `proxy.ts` bukan `middleware.ts`), TypeScript, tanpa Tailwind (CSS polos di `app/globals.css`).
 - Supabase project **"Omzet J&T dan Lion Parcel"** (id `zobcgqwfkblbfmygmgfh`, region ap-southeast-1).
 - Akses DB hanya dari server lewat `lib/db.ts` (service role). Semua tabel RLS aktif tanpa policy → jangan pakai anon key di client.
-- Login: HTTP Basic Auth di `proxy.ts` (`APP_USER`/`APP_PASSWORD`). Satu password bersama.
+- Login: halaman `/login` → cookie `sesi` (httpOnly, ditandatangani HMAC, 30 hari), logout lewat `keluar()` di `app/actions.ts`.
+  2 peran: **owner** (`APP_USER`/`APP_PASSWORD`, Hasyim) dan **sprinter** (`SPRINTER_USER`/`SPRINTER_PASSWORD`, akun
+  bersama Gandi & Reno). Kunci tanda tangan = service key + kedua password (`rahasiaSesi()`), jadi ganti password = semua
+  ter-logout. `proxy.ts` membaca sesi, mengisi header `x-peran` (baca lewat `ambilPeran()` di `lib/peran.ts`), dan membatasi
+  halaman sprinter lewat `bolehBuka()` di `lib/auth.ts`. Server action yang menulis data uang tetap cek peran sendiri.
 - Tes: `node --test lib/*.test.ts`.
 
 ## Halaman
-- `/` dashboard: tunggakan PP_CASH (fungsi `jnt_tunggakan`), setor VIP (`jnt_vip_bulan`), 7 rekap terakhir J&T & Lion.
-- `/kas` input kas harian ke tabel `kas_harian` (migration di `supabase/migrations/`, **jalankan dulu** sebelum halaman ini dipakai).
+- `/` dashboard (owner): belum disetor PP_CASH & VIP (`belumDisetor()` di `lib/db.ts` memanggil `jnt_tunggakan`/`jnt_vip_bulan`
+  dengan tanggal **besok** supaya tagihan & setoran hari ini ikut), 7 rekap terakhir J&T & Lion.
+- `/setor` (owner): tombol "sudah setor" (insert nominal ke `jnt_setoran`, jenis `pp_cash`/`vip`) + riwayat `jnt_setoran` & `jnt_setor`.
+- `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", ")
+  + pengingat jadwal/denda (`app/pengingat.tsx`).
+- `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`).
+- `/retur` (owner & sprinter): daftar `retur_paket` (hanya baca) + tombol "paket sudah di kios" dan nama/nomor WA seller,
+  disimpan di tabel web sendiri `retur_kios` (PK `no_resi`, tanpa FK ke `retur_paket`).
 
 ## Tabel Supabase yang sudah ada (diisi tugas rekap otomatis — jangan diubah strukturnya tanpa tanya)
 - `rekap_jnt`, `rekap_lion` (PK `tanggal`): `pesan` = teks WA rekap, `xlsx` bytea, `terkirim_at`. `rekap_jnt.tagihan` = tagihan PP_CASH hari itu, `tagihan_vip`.
@@ -46,5 +56,5 @@ di PC kios. Web ini **hanya membaca** hasilnya dari Supabase; jangan menulis ke 
 
 ## Ide berikutnya (belum dibuat)
 - Checklist joblist/SOP per shift untuk Gandi & Reno.
-- Tombol "sudah setor" (insert ke `jnt_setoran`) + riwayat setoran.
-- Login per karyawan (Supabase Auth) menggantikan Basic Auth.
+- Login per karyawan (Supabase Auth) menggantikan akun bersama sprinter.
+- Hapus/koreksi setoran yang salah catat dari web (sekarang lewat Supabase).

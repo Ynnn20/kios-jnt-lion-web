@@ -1,5 +1,9 @@
 import { revalidatePath } from "next/cache";
+import Link from "next/link";
 import { db, hariIni, rupiah, tanggalId } from "@/lib/db";
+import { rapikanResi } from "@/lib/kas";
+import { ambilPeran } from "@/lib/peran";
+import Pengingat from "../pengingat";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
 export const dynamic = "force-dynamic";
@@ -24,6 +28,7 @@ async function simpan(form: FormData) {
     layanan: pilih("layanan"),
     metode: pilih("metode"),
     nominal,
+    no_resi: rapikanResi(String(form.get("no_resi") ?? "")),
     catatan: String(form.get("catatan") ?? "").slice(0, 200) || null,
     dicatat_oleh: String(form.get("oleh") ?? "").slice(0, 50) || null,
   });
@@ -35,7 +40,7 @@ export default async function Kas() {
   const tgl = hariIni();
   const { data, error } = await db
     .from("kas_harian")
-    .select("id, jenis, layanan, metode, nominal, catatan, dicatat_oleh")
+    .select("id, jenis, layanan, metode, nominal, no_resi, catatan, dicatat_oleh")
     .eq("tanggal", tgl)
     .order("dicatat_at");
   if (error) return <p className="error">Gagal ambil data: {error.message} (sudah jalankan migration kas_harian?)</p>;
@@ -43,11 +48,13 @@ export default async function Kas() {
   const total = (jenis: string) => data.filter((r) => r.jenis === jenis).reduce((s, r) => s + Number(r.nominal), 0);
 
   const LAYANAN = { jnt: "J&T", lion: "Lion", umum: "Umum" } as Record<string, string>;
+  const owner = (await ambilPeran()) === "owner";
 
   return (
     <>
       <h1>Kas Harian</h1>
       <p className="sub">{tanggalId(tgl)}</p>
+      <Pengingat />
       <div className="cards">
         <div className="card hijau">
           <div className="label">Uang masuk</div>
@@ -58,6 +65,11 @@ export default async function Kas() {
           <b>{rupiah(total("keluar"))}</b>
         </div>
       </div>
+      {owner && (
+        <p className="aksi">
+          <Link href="/kas/riwayat" className="tombol">Riwayat & ringkasan bulanan →</Link>
+        </p>
+      )}
 
       <h2>Catat transaksi</h2>
       <form action={simpan}>
@@ -88,6 +100,17 @@ export default async function Kas() {
           <input name="nominal" type="number" inputMode="numeric" min="1" required placeholder="0" />
         </label>
         <label className="penuh">
+          No. resi
+          <input
+            name="no_resi"
+            placeholder="opsional · lebih dari satu: pisah koma"
+            autoCapitalize="characters"
+            autoComplete="off"
+            pattern="[A-Za-z0-9,;\s]*"
+            title="Huruf dan angka saja, pisahkan beberapa resi dengan koma"
+          />
+        </label>
+        <label className="penuh">
           Catatan
           <input name="catatan" placeholder="opsional" />
         </label>
@@ -105,7 +128,7 @@ export default async function Kas() {
         <div className="tabel">
           <table>
             <thead>
-              <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>Catatan</th></tr>
+              <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>No. resi</th><th>Catatan</th></tr>
             </thead>
             <tbody>
               {data.map((r) => (
@@ -113,6 +136,7 @@ export default async function Kas() {
                   <td>{LAYANAN[r.layanan] ?? r.layanan}</td>
                   <td>{r.metode === "qris" ? "QRIS" : "Tunai"}</td>
                   <td className={`angka ${r.jenis}`}>{r.jenis === "keluar" ? "−" : "+"}{rupiah(r.nominal)}</td>
+                  <td className="catatan resi">{r.no_resi ?? "-"}</td>
                   <td className="catatan">{[r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</td>
                 </tr>
               ))}

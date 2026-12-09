@@ -1,44 +1,45 @@
-import { db, hariIni, rupiah, tanggalId } from "@/lib/db";
+import Link from "next/link";
+import { belumDisetor, db, hariIni, rupiah, tanggalId } from "@/lib/db";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
 export const dynamic = "force-dynamic";
 
-type Rekap = { tanggal: string; pesan: string; terkirim_at: string | null; tagihan?: number | null };
+type Rekap = { tanggal: string; pesan: string; terkirim_at: string | null };
 
 export default async function Dashboard() {
   const tgl = hariIni();
-  const [tunggak, vip, jnt, lion] = await Promise.all([
-    db.rpc("jnt_tunggakan", { p_tanggal: tgl }).single(),
-    db.rpc("jnt_vip_bulan", { p_tanggal: tgl }).single(),
-    db.from("rekap_jnt").select("tanggal, pesan, terkirim_at, tagihan").order("tanggal", { ascending: false }).limit(7),
+  const [setor, jnt, lion] = await Promise.all([
+    belumDisetor().catch((e: Error) => e),
+    db.from("rekap_jnt").select("tanggal, pesan, terkirim_at").order("tanggal", { ascending: false }).limit(7),
     db.from("rekap_lion").select("tanggal, pesan, terkirim_at").order("tanggal", { ascending: false }).limit(7),
   ]);
-  const error = tunggak.error || vip.error || jnt.error || lion.error;
-  if (error) return <p className="error">Gagal ambil data: {error.message}</p>;
-
-  const t = tunggak.data as { tunggakan: number; hari: number; sejak: string | null; setor_terakhir: string | null };
-  const v = vip.data as { vip_bulan: number; vip_lalu: number };
-  const tagihanHariIni = (jnt.data as Rekap[]).find((r) => r.tanggal === tgl)?.tagihan ?? 0;
-  const belumSetor = Number(t.tunggakan) + Number(tagihanHariIni);
+  if (setor instanceof Error || jnt.error || lion.error) {
+    const pesan = setor instanceof Error ? setor.message : (jnt.error ?? lion.error)!.message;
+    return <p className="error">Gagal ambil data: {pesan}</p>;
+  }
 
   return (
     <>
       <h1>Dashboard</h1>
       <p className="sub">{tanggalId(tgl)}</p>
       <div className="cards">
-        <div className={`card ${belumSetor > 0 ? "merah" : "hijau"}`}>
+        <div className={`card ${setor.ppCash > 0 ? "merah" : "hijau"}`}>
           <div className="label">PP_CASH belum disetor</div>
-          <b>{rupiah(belumSetor)}</b>
+          <b>{rupiah(setor.ppCash)}</b>
           <small>
-            {t.sejak ? `sejak ${t.sejak}` : "tidak ada tunggakan"} · setor terakhir {t.setor_terakhir ?? "-"}
+            {setor.sejak ? `sejak ${tanggalId(setor.sejak)}` : "tidak ada tunggakan"} · setor terakhir{" "}
+            {setor.setorTerakhir ? tanggalId(setor.setorTerakhir) : "-"}
           </small>
         </div>
         <div className="card">
           <div className="label">Setor VIP belum disetor</div>
-          <b>{rupiah(Number(v.vip_bulan) + Number(v.vip_lalu))}</b>
-          <small>belum termasuk VIP hari ini</small>
+          <b>{rupiah(setor.vip)}</b>
+          <small>setor terakhir {setor.setorVipTerakhir ? tanggalId(setor.setorVipTerakhir) : "-"}</small>
         </div>
       </div>
+      <p className="aksi">
+        <Link href="/setor" className="tombol">Catat setoran →</Link>
+      </p>
       <RekapList judul="Rekap J&T" rows={jnt.data as Rekap[]} />
       <RekapList judul="Rekap Lion Parcel" rows={lion.data as Rekap[]} />
     </>

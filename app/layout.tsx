@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { beranda } from "@/lib/auth";
+import { ambilPeran } from "@/lib/peran";
 import Nav from "./nav";
 import "./globals.css";
 
@@ -15,11 +17,26 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const MENU = {
+  owner: [
+    { href: "/", label: "Dashboard" },
+    { href: "/setor", label: "Setor" },
+    { href: "/kas", label: "Kas" },
+    { href: "/retur", label: "Retur" },
+  ],
+  sprinter: [
+    { href: "/kas", label: "Kas Harian" },
+    { href: "/retur", label: "Retur" },
+  ],
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Kosong di halaman login (proxy tidak mengisi x-peran di sana) → tanpa menu.
+  const peran = await ambilPeran();
   return (
     <html lang="id">
-      <body>
-        <Nav />
+      <body className={peran ? "ada-menu" : undefined}>
+        {peran && <Nav menu={MENU[peran]} beranda={beranda(peran)} label={peran === "owner" ? "Owner" : "Sprinter"} />}
         <main>{children}</main>
       </body>
     </html>
