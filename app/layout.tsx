@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { beranda } from "@/lib/auth";
 import { ambilPeran } from "@/lib/peran";
 import Nav from "./nav";
+import Pengingat from "./pengingat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,13 +11,10 @@ export const metadata: Metadata = {
   description: "Dashboard harian MDP J&T Cilangkap Raya & Pos Lion Parcel",
 };
 
-// Warna bar browser di HP ikut tema terang/gelap.
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#8e0000" },
-    { media: "(prefers-color-scheme: dark)", color: "#5a0000" },
-  ],
-};
+const huruf = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--huruf" });
+
+// Warna bar browser di HP, sama dengan --menu di globals.css.
+export const viewport: Viewport = { themeColor: "#0b101a", viewportFit: "cover" };
 
 const MENU = {
   owner: [
@@ -23,6 +22,8 @@ const MENU = {
     { href: "/setor", label: "Setor" },
     { href: "/kas", label: "Kas" },
     { href: "/retur", label: "Retur" },
+    { href: "/rekap", label: "Rekap" },
+    { href: "/tarif", label: "Tarif" },
   ],
   sprinter: [
     { href: "/kas", label: "Kas Harian" },
@@ -34,10 +35,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Kosong di halaman login (proxy tidak mengisi x-peran di sana) → tanpa menu.
   const peran = await ambilPeran();
   return (
-    <html lang="id">
+    <html lang="id" className={huruf.variable}>
       <body className={peran ? "ada-menu" : undefined}>
         {peran && <Nav menu={MENU[peran]} beranda={beranda(peran)} label={peran === "owner" ? "Owner" : "Sprinter"} />}
-        <main>{children}</main>
+        <main>
+          {peran && <Pengingat />}
+          {children}
+        </main>
       </body>
     </html>
   );

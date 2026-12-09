@@ -10,7 +10,7 @@ Dashboard harian MDP J&T Cilangkap Raya & Pos Lion Parcel (Next.js + Supabase). 
    Ganti password di env = semua yang sedang login otomatis keluar.
    Folder ini mengandung `&`, jadi di Windows `npm run dev` bisa gagal; pakai `node node_modules/next/dist/bin/next dev`.
 
-Tes: `node --test lib/*.test.ts`
+Tes: `node --test "lib/**/*.test.ts"`
 
 ## Deploy
 Import repo ke Vercel, isi 6 variabel dari `.env.example` di Settings → Environment Variables.

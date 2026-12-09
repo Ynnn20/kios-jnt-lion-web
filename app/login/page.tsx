@@ -27,7 +27,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       <form action={masuk}>
         <div className="login-kepala penuh">
           <svg viewBox="0 0 32 32" width="48" height="48" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="#c62828" />
+            <rect width="32" height="32" rx="8" fill="#b3262c" />
             <path d="M16 6l10 5v10l-10 5-10-5V11zM6 11l10 5 10-5M16 16v10M11 8.5l10 5v4" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
           </svg>
           <h1>Kios J&T · Lion</h1>

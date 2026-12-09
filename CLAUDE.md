@@ -16,17 +16,33 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
   bersama Gandi & Reno). Kunci tanda tangan = service key + kedua password (`rahasiaSesi()`), jadi ganti password = semua
   ter-logout. `proxy.ts` membaca sesi, mengisi header `x-peran` (baca lewat `ambilPeran()` di `lib/peran.ts`), dan membatasi
   halaman sprinter lewat `bolehBuka()` di `lib/auth.ts`. Server action yang menulis data uang tetap cek peran sendiri.
-- Tes: `node --test lib/*.test.ts`.
+- Tes: `node --test "lib/**/*.test.ts"` (tes kecocokan rekap butuh file di `contoh-rekap/`, yang tidak di-commit; tanpa itu dilewati).
 
 ## Halaman
 - `/` dashboard (owner): belum disetor PP_CASH & VIP (`belumDisetor()` di `lib/db.ts` memanggil `jnt_tunggakan`/`jnt_vip_bulan`
-  dengan tanggal **besok** supaya tagihan & setoran hari ini ikut), 7 rekap terakhir J&T & Lion.
+  dengan tanggal **besok** supaya tagihan & setoran hari ini ikut), rincian setor VIP per bulan di kartu VIP (`lib/vip.ts`,
+  setoran melunasi bulan paling lama dulu, sama dengan `jnt_vip_bulan`), rincian PP_CASH per minggu mengikuti periode tagihan bang Baron (Senin–Minggu dipotong akhir bulan; `lib/ppcash.ts`, aturan lunas sama dengan `jnt_tunggakan`), 7 rekap terakhir J&T & Lion.
+  Susunan: grafik pemasukan 7 hari (`app/grafik.tsx`), lalu panel J&T (merah) di kiri dan Lion (biru) di kanan. Angka pemasukan,
+  resi, modal & topup dibaca dari teks `pesan` rekap (`lib/pesan.ts`), jadi kalau format teks WA berubah, polanya ikut diubah.
 - `/setor` (owner): tombol "sudah setor" (insert nominal ke `jnt_setoran`, jenis `pp_cash`/`vip`) + riwayat `jnt_setoran` & `jnt_setor`.
-- `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", ")
-  + pengingat jadwal/denda (`app/pengingat.tsx`).
-- `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`).
-- `/retur` (owner & sprinter): daftar `retur_paket` (hanya baca) + tombol "paket sudah di kios" dan nama/nomor WA seller,
-  disimpan di tabel web sendiri `retur_kios` (PK `no_resi`, tanpa FK ke `retur_paket`).
+- Semua halaman: pengingat jadwal/denda (`app/pengingat.tsx`, client) dipasang di layout; menu ikon di kiri (laptop) / di bawah layar (HP).
+  Tema gelap tetap, font Plus Jakarta Sans (`next/font`), warna di `:root` `app/globals.css`.
+- `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", "). Form di `app/kas/form.tsx`:
+  tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
+  Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.
+- `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`), dan daftar transaksi yang dihapus.
+- `/retur` (owner & sprinter): tugas retur per langkah (Belum sampai → Di kios → Dihubungi → Selesai/diambil seller), cari resi,
+  chat WA seller, seller bisa dipilih ulang. `retur_paket` hanya dibaca; status disimpan di tabel web sendiri `retur_kios`
+  (PK `no_resi`, tanpa FK; langkah = kolom waktu `sudah_di_kios_at`/`dihubungi_at`/`selesai_at`, lihat `langkah()` di `lib/retur.ts`).
+  Retur J&T yang dikirim sebelum akun baru (`MULAI_AKUN_BARU` = 5 Des 2026) tidak ditampilkan.
+- `/rekap` (owner): rekap manual. Upload Excel mentah JMS (+ opsional daftar resi TUNAI) / Genesis → `POST /rekap/proses`
+  → teks WA + Excel rekap untuk diunduh. **Tidak menulis** ke tabel rekap. Logika = port `rekap_jnt.py` (mode harian) dan
+  `rekap_lion.py` di `lib/rekap/` (exceljs); kalau skrip Python berubah, port ini ikut diubah dan tes kecocokan dijalankan.
+  Akumulasi modal Lion dibaca dari teks `rekap_lion.pesan` hari-hari sebelumnya (pengganti `modal_lion.csv`).
+  Tarif J&T dibaca dari tabel `tarif_rekap` (`ambilTarif()` di `lib/tarif.ts`), bukan ditulis di kode.
+- `/tarif` (owner): ubah tarif komisi J&T di tabel web `tarif_rekap` (kunci `cb_vip`, `cb_vip_hbo`, `cb_app`, `cb_jms`,
+  `komisi_ecom`; persen disimpan pecahan 0.35). Setor VIP tidak disimpan: = 100% − CB VIP (HBO: 100% − `cb_vip_hbo`) + asuransi.
+  Skrip `rekap_jnt.py` rekap otomatis **belum** membaca tabel ini sampai diubah di Project claude.ai.
 
 ## Tabel Supabase yang sudah ada (diisi tugas rekap otomatis — jangan diubah strukturnya tanpa tanya)
 - `rekap_jnt`, `rekap_lion` (PK `tanggal`): `pesan` = teks WA rekap, `xlsx` bytea, `terkirim_at`. `rekap_jnt.tagihan` = tagihan PP_CASH hari itu, `tagihan_vip`.
@@ -37,7 +53,10 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 
 ## Aturan bisnis (jangan diubah tanpa konfirmasi Hasyim)
 - **J&T** (rekap harian): semua resi yang diinput hari itu kecuali VOID.
-  - CB: VIP 30% ongkir (+ Setor VIP 70%, dihitung per bulan, tempat setor beda), APP/YOYI 25%, JMS 15%, E-COM Rp250/resi.
+  - CB: VIP = Harga Standar × CB VIP (layanan HBO: CB VIP HBO), APP/YOYI & JMS = Biaya Kirim × tarif, E-COM = komisi tetap/resi.
+    Angka tarif ada di tabel `tarif_rekap` (menu Tarif). Per 10 Des 2026: VIP 35% (HBO 10%), APP/YOYI 25%, JMS 25%, E-COM Rp350.
+  - Setor VIP = Harga Standar × (100% − CB VIP) + asuransi (Total Biaya − Biaya Kirim); dihitung per bulan, tempat setor beda.
+    (Rumus sejak 10 Des 2026, sama dengan file TAGIHAN VIP; sebelumnya CB 30% / setor 70% dari Biaya Kirim.)
   - Tagihan ke J&T = Biaya Kirim resi **PP_CASH dengan Tipe Pembayaran TUNAI** (sejak 19 Nov 2026). PP_CASH QRIS/e-wallet tidak ditagih. CC_CASH dibayar penerima.
   - Tagihan PP_CASH disetor berkala ke kolektor (bang Baron), bukan harian. "Belum disetor" = akumulasi sejak setoran terakhir.
 - **Lion Parcel**: komisi POS = Diskon Booking POS + Diskon Pickup POS + Diskon Asuransi POS + Diskon Forward Rate. STT CNX tidak dihitung. Resi 11LP = reguler, 88LP = APP/ECOM. Saldo prepaid, topup mingguan (topup kena pajak).

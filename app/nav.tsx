@@ -2,65 +2,64 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { keluar } from "./actions";
 
 function Logo() {
   // sama dengan app/icon.svg
   return (
     <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#fff" />
-      <path d="M16 6l10 5v10l-10 5-10-5V11zM6 11l10 5 10-5M16 16v10M11 8.5l10 5v4" fill="none" stroke="#c62828" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <rect width="32" height="32" rx="8" fill="#b3262c" />
+      <path d="M16 6l10 5v10l-10 5-10-5V11zM6 11l10 5 10-5M16 16v10M11 8.5l10 5v4" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
 
-// Laptop: sidebar tetap di kiri. HP: bar atas dengan tombol ☰ yang membuka sidebar dari kiri.
+const IKON: Record<string, string> = {
+  "/": "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
+  "/setor": "M12 3v13M6 10l6 6 6-6M4 21h16",
+  "/kas": "M3 7h18v12H3zM3 11h18M7 15h4",
+  "/retur": "M9 5L4 10l5 5M4 10h10a6 6 0 010 10h-3",
+  "/rekap": "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+  "/tarif": "M4 4h8l9 9-8 8-9-9zM8 8h.01",
+};
+
+// Laptop: menu ikon di kiri. HP: bar atas (logo + Keluar) dan menu ikon di bawah layar.
 export default function Nav({ menu, beranda, label }: { menu: { href: string; label: string }[]; beranda: string; label: string }) {
   const path = usePathname();
-  const [buka, setBuka] = useState(false);
-
-  useEffect(() => {
-    if (!buka) return;
-    const tutup = (e: KeyboardEvent) => e.key === "Escape" && setBuka(false);
-    addEventListener("keydown", tutup);
-    return () => removeEventListener("keydown", tutup);
-  }, [buka]);
-
-  const brand = (
-    <Link href={beranda} className="brand" onClick={() => setBuka(false)} aria-label="Kios J&T · Lion, ke halaman utama">
-      <Logo />
-      <span>Kios J&T · Lion</span>
-    </Link>
-  );
-
   return (
     <>
       <header className="topbar">
-        <button type="button" className="burger" aria-label="Buka menu" aria-expanded={buka} aria-controls="menu" onClick={() => setBuka(true)}>
-          ☰
-        </button>
-        {brand}
+        <Link href={beranda} className="brand">
+          <Logo />
+          <span>Kios J&T · Lion</span>
+        </Link>
+        <form action={keluar} className="logout">
+          <button type="submit">Keluar</button>
+        </form>
       </header>
-      <nav id="menu" className={buka ? "buka" : undefined} aria-label="Menu utama">
-        {brand}
+      <nav aria-label="Menu utama">
+        <Link href={beranda} className="logo" aria-label="Kios J&T · Lion, ke halaman utama">
+          <Logo />
+        </Link>
         {menu.map((m) => (
           <Link
             key={m.href}
             href={m.href}
-            onClick={() => setBuka(false)}
+            className="menu"
             // "/kas/riwayat" ikut menyalakan menu "Kas"; "/" hanya aktif di halaman itu sendiri.
             aria-current={path === m.href || (m.href !== "/" && path.startsWith(m.href + "/")) ? "page" : undefined}
           >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={IKON[m.href]} />
+            </svg>
             {m.label}
           </Link>
         ))}
-        <form action={keluar} className="keluar">
-          <small>Masuk sebagai {label}</small>
+        <form action={keluar} className="logout">
+          <small>{label}</small>
           <button type="submit">Keluar</button>
         </form>
       </nav>
-      {buka && <div className="tirai" onClick={() => setBuka(false)} aria-hidden="true" />}
     </>
   );
 }
