@@ -167,6 +167,48 @@ a.tombol.wa:hover { background: #166534; }
 .aksi-kecil button:hover { background: none; color: var(--teks); }
 .daftar .error { margin: 0.5rem 0 0; }
 
+/* Cek bagging */
+.hasil-bagging { max-width: 760px; display: grid; gap: 0.75rem; margin-top: 1rem; }
+.hasil-bagging .error { margin: 0; }
+.status-bagging { display: grid; gap: 0.2rem; padding: 1rem 1.1rem; border-radius: var(--radius); color: #fff; background: #15803d; }
+.status-bagging.kurang { background: var(--jnt); }
+.status-bagging strong { font-size: 1.25rem; line-height: 1.3; }
+.status-bagging span { font-size: 0.88rem; }
+.daftar-resi { margin: 0; padding: 0 1.1rem 0 2.6rem; background: var(--kartu); border-radius: var(--radius); }
+.daftar-resi li { padding: 0.55rem 0; font-size: 1rem; font-weight: 600; }
+.daftar-resi li + li { border-top: 1px solid var(--garis); }
+
+/* Stok operasional: --s = warna status barang */
+.habis { --s: #f2686c; --s-isi: #b3262c; --s-teks: #fff; }
+.menipis { --s: #ffb85c; --s-isi: #ffb85c; --s-teks: #241500; }
+.aman { --s: #6fcf8a; --s-isi: #15803d; --s-teks: #fff; }
+.ringkas-stok { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0 0 1rem; max-width: 560px; }
+.ringkas-stok div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: var(--kartu); color: var(--s, var(--redup)); }
+.ringkas-stok dt { font-size: 0.85rem; font-weight: 600; }
+.ringkas-stok dd { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stok { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0.9rem; }
+.stok > li { display: flex; flex-direction: column; gap: 0.85rem; padding: 1.1rem; border-radius: var(--radius); background: var(--kartu); border: 1px solid transparent; }
+.stok > .habis, .stok > .menipis { border-color: color-mix(in srgb, var(--s) 45%, transparent); }
+.kepala-stok { display: flex; align-items: center; gap: 0.8rem; }
+.ikon-stok { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; color: var(--s, var(--redup)); background: color-mix(in srgb, var(--s, var(--redup)) 15%, transparent); }
+.nama-stok { flex: 1; min-width: 0; display: grid; }
+.nama-stok b { font-size: 1.08rem; overflow-wrap: anywhere; }
+.nama-stok small { color: var(--redup); font-size: 0.78rem; }
+.stok .silang { flex: none; background: none; color: var(--redup); }
+.stok .silang:hover { background: var(--jnt); color: #fff; }
+.meteran { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.meteran i { height: 6px; border-radius: 3px; background: var(--garis); transition: background 0.2s; }
+.habis .meteran i:first-child, .menipis .meteran i:nth-child(-n + 2), .aman .meteran i { background: var(--s); }
+.pilih-stok { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; margin-top: auto; border-radius: 10px; background: var(--latar); }
+.pilih-stok button { padding: 0.3rem; background: none; color: var(--redup); font-size: 0.86rem; font-weight: 600; }
+.pilih-stok button:hover { background: var(--kepala); color: var(--teks); }
+.pilih-stok button:disabled { opacity: 1; }
+.pilih-stok button[aria-pressed="true"] { background: var(--s-isi); color: var(--s-teks); font-weight: 700; }
+.stok .error { margin: 0; font-size: 0.85rem; }
+.info-stok { display: grid; gap: 0.2rem; margin-bottom: 1rem; padding: 0.8rem 1.1rem; border-radius: var(--radius); background: var(--kartu); color: var(--teks); text-decoration: none; font-size: 0.92rem; }
+.info-stok .habis { color: var(--merah); }
+.info-stok .menipis { color: var(--tunggu); }
+
 /* Pilih bulan di riwayat kas */
 .bulan { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: var(--kartu); border-radius: var(--radius); box-shadow: var(--bayang); padding: 0.25rem; margin: 0.5rem 0 1rem; }
 .bulan a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--teks); text-decoration: none; font-size: 1.5rem; }
@@ -215,6 +257,18 @@ a.tombol.wa:hover { background: #166534; }
 .panel-angka { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.9rem; }
 .panel-angka small { display: block; color: var(--redup); font-size: 0.78rem; }
 .panel-angka b { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.panel-angka.tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.panel-angka.tiga b { font-size: 1.05rem; }
+@media (max-width: 480px) { .panel-angka.tiga { gap: 0.4rem; } .panel-angka.tiga b { font-size: 0.88rem; } }
+.panel-isi > a.tombol { margin-bottom: 0.6rem; }
+.tugas { list-style: none; margin: -0.4rem 0 0.8rem; padding: 0; }
+.tugas:empty { display: none; }
+.tugas li + li { border-top: 1px solid var(--garis); }
+.tugas a { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0; color: var(--teks); text-decoration: none; }
+.tugas a::after { content: "›"; margin-left: auto; color: var(--redup); font-size: 1.3rem; }
+.tugas a > span:last-of-type { display: grid; min-width: 0; }
+.tugas small { color: var(--redup); font-size: 0.8rem; }
+.jumlah-tugas { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; font-weight: 800; font-size: 1.1rem; color: var(--s); background: color-mix(in srgb, var(--s) 15%, transparent); }
 .panel a.tombol { background: var(--jnt); border-color: transparent; color: #fff; }
 .panel a.tombol:hover { background: #93191f; }
 .panel.lion a.tombol { background: var(--lion); }

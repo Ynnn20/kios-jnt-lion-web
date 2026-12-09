@@ -16,9 +16,12 @@ function Logo() {
 
 const IKON: Record<string, string> = {
   "/": "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
+  "/beranda": "M3 11l9-7 9 7v9h-6v-6H9v6H3z",
   "/setor": "M12 3v13M6 10l6 6 6-6M4 21h16",
   "/kas": "M3 7h18v12H3zM3 11h18M7 15h4",
   "/retur": "M9 5L4 10l5 5M4 10h10a6 6 0 010 10h-3",
+  "/stok": "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9",
+  "/bagging": "M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12l3 3 5-6",
   "/rekap": "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
   "/tarif": "M4 4h8l9 9-8 8-9-9zM8 8h.01",
 };

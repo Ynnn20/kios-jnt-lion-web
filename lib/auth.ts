@@ -37,11 +37,11 @@ export function bacaSesi(nilai: string | undefined, rahasia: string, sekarang = 
 }
 
 // Halaman yang boleh dibuka sprinter (Gandi & Reno). Sisanya khusus owner.
-const UNTUK_SPRINTER = ["/kas", "/retur", "/icon.svg"];
+const UNTUK_SPRINTER = ["/beranda", "/kas", "/retur", "/stok", "/bagging", "/bagging/proses", "/icon.svg"];
 
 export const bolehBuka = (peran: Peran, path: string) => peran === "owner" || UNTUK_SPRINTER.includes(path);
 
-export const beranda = (peran: Peran) => (peran === "owner" ? "/" : "/kas");
+export const beranda = (peran: Peran) => (peran === "owner" ? "/" : "/beranda");
 
 // shortcut: satu akun bersama per peran & tanpa batas percobaan login; ganti ke Supabase Auth kalau tiap karyawan perlu akun sendiri
 export const akunEnv = (): Akun[] => [

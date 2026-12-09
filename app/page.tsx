@@ -14,7 +14,7 @@ export default async function Dashboard() {
   const tgl = hariIni();
   // Sampai hari ini (tanggal < besok), sama dengan belumDisetor().
   const sampai = besok(tgl);
-  const [setor, jnt, lion, vipRekap, vipSetor, ppRekap, ppSetor, ppLunas] = await Promise.all([
+  const [setor, jnt, lion, vipRekap, vipSetor, ppRekap, ppSetor, ppLunas, stok] = await Promise.all([
     belumDisetor().catch((e: Error) => e),
     db.from("rekap_jnt").select("tanggal, pesan, terkirim_at").order("tanggal", { ascending: false }).limit(7),
     db.from("rekap_lion").select("tanggal, pesan, terkirim_at").order("tanggal", { ascending: false }).limit(7),
@@ -23,6 +23,7 @@ export default async function Dashboard() {
     db.from("rekap_jnt").select("tanggal, tagihan").gte("tanggal", MULAI_PPCASH).lt("tanggal", sampai),
     db.from("jnt_setoran").select("tanggal_setor, jumlah").eq("jenis", "pp_cash").lt("tanggal_setor", sampai),
     db.from("jnt_setor").select("sampai_tanggal").lt("sampai_tanggal", sampai).order("sampai_tanggal", { ascending: false }).limit(1),
+    db.from("stok_kios").select("nama, status").in("status", ["menipis", "habis"]).order("status").order("id"),
   ]);
   const gagal = [jnt, lion, vipRekap, vipSetor, ppRekap, ppSetor, ppLunas].find((h) => h.error)?.error;
   if (setor instanceof Error || gagal) {
@@ -54,6 +55,14 @@ export default async function Dashboard() {
     <>
       <h1>Dashboard</h1>
       <p className="sub">{tanggalId(tgl)}</p>
+      {stok.data && stok.data.length > 0 && (
+        <Link href="/stok" className="info-stok">
+          {(["habis", "menipis"] as const).map((s) => {
+            const nama = stok.data.filter((b) => b.status === s).map((b) => b.nama);
+            return nama.length > 0 && <span key={s}><b className={s}>Stok {s}:</b> {nama.join(", ")}</span>;
+          })}
+        </Link>
+      )}
       <Grafik data={dataGrafik(grafikSampai, peta(rekapJnt), peta(rekapLion))} />
       <div className="panel-dua">
         <section className="panel jnt">
