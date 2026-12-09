@@ -9,6 +9,7 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 ## Stack
 - Next.js 16 (App Router, `proxy.ts` bukan `middleware.ts`), TypeScript, tanpa Tailwind (CSS polos di `app/globals.css`).
 - Supabase project **"Omzet J&T dan Lion Parcel"** (id `zobcgqwfkblbfmygmgfh`, region ap-southeast-1).
+- Vercel function region dikunci ke Singapura (`sin1`) di `vercel.json`, satu lokasi dengan Supabase — jangan dihapus (kalau balik ke iad1 default, web jadi lambat).
 - Akses DB hanya dari server lewat `lib/db.ts` (service role). Semua tabel RLS aktif tanpa policy → jangan pakai anon key di client.
 - Login: halaman `/login` → cookie `sesi` (httpOnly, ditandatangani HMAC, 30 hari), logout lewat `keluar()` di `app/actions.ts`.
   2 peran: **owner** (`APP_USER`/`APP_PASSWORD`, Hasyim) dan **sprinter** (`SPRINTER_USER`/`SPRINTER_PASSWORD`, akun
