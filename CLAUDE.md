@@ -30,8 +30,10 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
   tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
   Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.
 - `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`), dan daftar transaksi yang dihapus.
-- `/retur` (owner & sprinter): daftar `retur_paket` (hanya baca) + tombol "paket sudah di kios" dan nama/nomor WA seller,
-  disimpan di tabel web sendiri `retur_kios` (PK `no_resi`, tanpa FK ke `retur_paket`).
+- `/retur` (owner & sprinter): tugas retur per langkah (Belum sampai → Di kios → Dihubungi → Selesai/diambil seller), cari resi,
+  chat WA seller, seller bisa dipilih ulang. `retur_paket` hanya dibaca; status disimpan di tabel web sendiri `retur_kios`
+  (PK `no_resi`, tanpa FK; langkah = kolom waktu `sudah_di_kios_at`/`dihubungi_at`/`selesai_at`, lihat `langkah()` di `lib/retur.ts`).
+  Retur J&T yang dikirim sebelum akun baru (`MULAI_AKUN_BARU` = 5 Des 2026) tidak ditampilkan.
 - `/rekap` (owner): rekap manual. Upload Excel mentah JMS (+ opsional daftar resi TUNAI) / Genesis → `POST /rekap/proses`
   → teks WA + Excel rekap untuk diunduh. **Tidak menulis** ke tabel rekap. Logika = port `rekap_jnt.py` (mode harian) dan
   `rekap_lion.py` di `lib/rekap/` (exceljs); kalau skrip Python berubah, port ini ikut diubah dan tes kecocokan dijalankan.

@@ -73,7 +73,6 @@ main form { max-width: 760px; }
   .dua-kolom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .daftar { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
 }
-@media (min-width: 600px) { .status-kios button:not(.sekunder) { width: auto; padding: 0.55rem 1.5rem; } }
 h1 { font-size: 1.35rem; margin: 0.5rem 0 0.1rem; }
 .sub { color: var(--redup); margin: 0 0 1rem; font-size: 0.95rem; }
 h2 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; }
@@ -148,17 +147,25 @@ th.kolom-hapus { background: var(--kepala); }
 .silang { width: 36px; min-height: 36px; padding: 0; border-radius: 8px; font-size: 1.3rem; line-height: 1; }
 .silang .putar { margin: 0; font-size: 0.9rem; }
 
-/* Retur: status di kios + data seller */
-.daftar form { box-shadow: none; padding: 0; background: none; }
-.daftar .seller { margin: 0.5rem 0 0; font-size: 0.9rem; }
-.daftar .seller a { color: var(--hijau); font-weight: 700; }
-.status-kios { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
-.status-kios .badge { margin-left: 0; white-space: normal; font-size: 0.8rem; padding: 0.35rem 0.6rem; }
-.status-kios button.sekunder { width: auto; margin-left: auto; background: none; color: var(--redup); border: 1px solid var(--garis); font-weight: 600; }
-.status-kios button.sekunder:hover { background: var(--latar); }
-.daftar details.ubah { box-shadow: none; margin: 0.5rem 0 0; background: none; }
-.daftar details.ubah summary { padding: 0.4rem 0; font-size: 0.85rem; color: var(--redup); border: 0; }
-.daftar details.ubah form { padding-top: 0.25rem; }
+/* Retur: cari, tab langkah, kartu paket */
+.cari { max-width: 760px; margin: 0.5rem 0 0.75rem; }
+.tab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; max-width: 760px; margin-bottom: 1rem; }
+.tab button { padding: 0.5rem 0.2rem; background: var(--kartu); color: var(--redup); font-size: 0.75rem; font-weight: 600; }
+.tab button:hover { background: var(--kepala); }
+.tab button b { display: block; font-size: 1.2rem; color: var(--teks); }
+.tab button[aria-pressed="true"], .tab button[aria-pressed="true"] b { background: var(--jnt); color: #fff; }
+.daftar form { padding: 0.75rem 0 0.25rem; background: none; }
+.daftar .seller { margin: 0 0 0.5rem; }
+.paket + .paket { border-top: 1px solid var(--garis); margin-top: 0.6rem; padding-top: 0.6rem; }
+.badge.telat { background: var(--error-latar); color: var(--merah); }
+.aksi-retur { display: grid; gap: 0.5rem; margin-top: 0.6rem; }
+.aksi-retur:empty { display: none; }
+a.tombol.wa { background: #15803d; border-color: transparent; color: #fff; }
+a.tombol.wa:hover { background: #166534; }
+.aksi-kecil { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; }
+.aksi-kecil button { width: auto; min-height: 40px; padding: 0; background: none; color: var(--redup); font-size: 0.82rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.aksi-kecil button:hover { background: none; color: var(--teks); }
+.daftar .error { margin: 0.5rem 0 0; }
 
 /* Pilih bulan di riwayat kas */
 .bulan { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: var(--kartu); border-radius: var(--radius); box-shadow: var(--bayang); padding: 0.25rem; margin: 0.5rem 0 1rem; }
