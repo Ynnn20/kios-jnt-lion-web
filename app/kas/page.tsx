@@ -3,7 +3,6 @@ import Link from "next/link";
 import { db, hariIni, rupiah, tanggalId } from "@/lib/db";
 import { rapikanResi } from "@/lib/kas";
 import { ambilPeran } from "@/lib/peran";
-import Pengingat from "../pengingat";
 
 // Data selalu terbaru tiap dibuka (bukan dirender saat build).
 export const dynamic = "force-dynamic";
@@ -54,7 +53,6 @@ export default async function Kas() {
     <>
       <h1>Kas Harian</h1>
       <p className="sub">{tanggalId(tgl)}</p>
-      <Pengingat />
       <div className="cards">
         <div className="card hijau">
           <div className="label">Uang masuk</div>
@@ -71,79 +69,85 @@ export default async function Kas() {
         </p>
       )}
 
-      <h2>Catat transaksi</h2>
-      <form action={simpan}>
-        <label>
-          Jenis
-          <select name="jenis">
-            <option value="masuk">Uang masuk</option>
-            <option value="keluar">Pengeluaran</option>
-          </select>
-        </label>
-        <label>
-          Metode
-          <select name="metode">
-            <option value="tunai">Tunai</option>
-            <option value="qris">QRIS</option>
-          </select>
-        </label>
-        <label className="penuh">
-          Layanan
-          <select name="layanan">
-            <option value="jnt">J&T</option>
-            <option value="lion">Lion Parcel</option>
-            <option value="umum">Umum (karung, lakban, dll)</option>
-          </select>
-        </label>
-        <label className="penuh">
-          Nominal (Rp)
-          <input name="nominal" type="number" inputMode="numeric" min="1" required placeholder="0" />
-        </label>
-        <label className="penuh">
-          No. resi
-          <input
-            name="no_resi"
-            placeholder="opsional · lebih dari satu: pisah koma"
-            autoCapitalize="characters"
-            autoComplete="off"
-            pattern="[A-Za-z0-9,;\s]*"
-            title="Huruf dan angka saja, pisahkan beberapa resi dengan koma"
-          />
-        </label>
-        <label className="penuh">
-          Catatan
-          <input name="catatan" placeholder="opsional" />
-        </label>
-        <label className="penuh">
-          Dicatat oleh
-          <input name="oleh" placeholder="Gandi / Reno" />
-        </label>
-        <button type="submit" className="penuh">Simpan</button>
-      </form>
+      <div className="dua-kolom">
+        <section>
+          <h2>Catat transaksi</h2>
+          <form action={simpan}>
+            <label>
+              Jenis
+              <select name="jenis">
+                <option value="masuk">Uang masuk</option>
+                <option value="keluar">Pengeluaran</option>
+              </select>
+            </label>
+            <label>
+              Metode
+              <select name="metode">
+                <option value="tunai">Tunai</option>
+                <option value="qris">QRIS</option>
+              </select>
+            </label>
+            <label className="penuh">
+              Layanan
+              <select name="layanan">
+                <option value="jnt">J&T</option>
+                <option value="lion">Lion Parcel</option>
+                <option value="umum">Umum (karung, lakban, dll)</option>
+              </select>
+            </label>
+            <label className="penuh">
+              Nominal (Rp)
+              <input name="nominal" type="number" inputMode="numeric" min="1" required placeholder="0" />
+            </label>
+            <label className="penuh">
+              No. resi
+              <input
+                name="no_resi"
+                placeholder="opsional · lebih dari satu: pisah koma"
+                autoCapitalize="characters"
+                autoComplete="off"
+                pattern="[A-Za-z0-9,;\s]*"
+                title="Huruf dan angka saja, pisahkan beberapa resi dengan koma"
+              />
+            </label>
+            <label className="penuh">
+              Catatan
+              <input name="catatan" placeholder="opsional" />
+            </label>
+            <label className="penuh">
+              Dicatat oleh
+              <input name="oleh" placeholder="Gandi / Reno" />
+            </label>
+            <button type="submit" className="penuh">Simpan</button>
+          </form>
+        </section>
 
-      <h2>Transaksi hari ini</h2>
-      {data.length === 0 ? (
-        <p className="kosong">Belum ada transaksi hari ini.</p>
-      ) : (
-        <div className="tabel">
-          <table>
-            <thead>
-              <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>No. resi</th><th>Catatan</th></tr>
-            </thead>
-            <tbody>
-              {data.map((r) => (
-                <tr key={r.id}>
-                  <td>{LAYANAN[r.layanan] ?? r.layanan}</td>
-                  <td>{r.metode === "qris" ? "QRIS" : "Tunai"}</td>
-                  <td className={`angka ${r.jenis}`}>{r.jenis === "keluar" ? "−" : "+"}{rupiah(r.nominal)}</td>
-                  <td className="catatan resi">{r.no_resi ?? "-"}</td>
-                  <td className="catatan">{[r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        <section>
+          <h2>Transaksi hari ini</h2>
+          {data.length === 0 ? (
+            <p className="kosong">Belum ada transaksi hari ini.</p>
+          ) : (
+            <div className="tabel">
+              <table>
+                <thead>
+                  <tr><th>Layanan</th><th>Metode</th><th>Nominal</th><th>No. resi</th><th>Catatan</th></tr>
+                </thead>
+                <tbody>
+                  {data.map((r) => (
+                    <tr key={r.id}>
+                      <td>{LAYANAN[r.layanan] ?? r.layanan}</td>
+                      <td>{r.metode === "qris" ? "QRIS" : "Tunai"}</td>
+                      <td className={`angka ${r.jenis}`}>{r.jenis === "keluar" ? "−" : "+"}{rupiah(r.nominal)}</td>
+                      <td className="catatan resi">{r.no_resi ?? "-"}</td>
+                      <td className="catatan">{[r.catatan, r.dicatat_oleh].filter(Boolean).join(" · ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </>
   );
 }

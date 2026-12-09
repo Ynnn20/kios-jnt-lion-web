@@ -81,47 +81,53 @@ export default async function Setor() {
         </div>
       </div>
 
-      <h2>Catat sudah setor</h2>
-      <form action={catat}>
-        <label className="penuh">
-          Jenis
-          <select name="jenis">
-            {Object.entries(JENIS).map(([v, l]) => (
-              <option key={v} value={v}>{l}</option>
-            ))}
-          </select>
-        </label>
-        <label className="penuh">
-          Jumlah disetor (Rp)
-          <input name="jumlah" type="number" inputMode="numeric" min="1" required placeholder="0" />
-        </label>
-        <label className="penuh">
-          Tanggal setor
-          <input name="tanggal" type="date" defaultValue={tgl} max={tgl} required />
-        </label>
-        <label className="penuh">
-          Catatan
-          <input name="catatan" placeholder="opsional, mis. tagihan 1–7 Des" />
-        </label>
-        <button type="submit" className="penuh">Simpan setoran</button>
-      </form>
+      <div className="dua-kolom">
+        <section>
+          <h2>Catat sudah setor</h2>
+          <form action={catat}>
+            <label className="penuh">
+              Jenis
+              <select name="jenis">
+                {Object.entries(JENIS).map(([v, l]) => (
+                  <option key={v} value={v}>{l}</option>
+                ))}
+              </select>
+            </label>
+            <label className="penuh">
+              Jumlah disetor (Rp)
+              <input name="jumlah" type="number" inputMode="numeric" min="1" required placeholder="0" />
+            </label>
+            <label className="penuh">
+              Tanggal setor
+              <input name="tanggal" type="date" defaultValue={tgl} max={tgl} required />
+            </label>
+            <label className="penuh">
+              Catatan
+              <input name="catatan" placeholder="opsional, mis. tagihan 1–7 Des" />
+            </label>
+            <button type="submit" className="penuh">Simpan setoran</button>
+          </form>
+        </section>
 
-      <h2>Riwayat setoran</h2>
-      {riwayat.length === 0 && <p className="kosong">Belum ada setoran.</p>}
-      <ul className="daftar">
-        {riwayat.map((r) => (
-          <li key={r.key}>
-            <div className="baris">
-              <span>
-                <b>{r.judul}</b>
-                <small>{tanggalId(r.tanggal)}</small>
-              </span>
-              {r.jumlah !== null && <span className="angka masuk">{rupiah(r.jumlah)}</span>}
-            </div>
-            {r.catatan && <small className="catatan">{r.catatan}</small>}
-          </li>
-        ))}
-      </ul>
+        <section>
+          <h2>Riwayat setoran</h2>
+          {riwayat.length === 0 && <p className="kosong">Belum ada setoran.</p>}
+          <ul className="daftar">
+            {riwayat.map((r) => (
+              <li key={r.key}>
+                <div className="baris">
+                  <span>
+                    <b>{r.judul}</b>
+                    <small>{tanggalId(r.tanggal)}</small>
+                  </span>
+                  {r.jumlah !== null && <span className="angka masuk">{rupiah(r.jumlah)}</span>}
+                </div>
+                {r.catatan && <small className="catatan">{r.catatan}</small>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </>
   );
 }

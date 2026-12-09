@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# contoh data mentah & skrip rekap (berisi data pelanggan, jangan di-commit)
+/contoh-rekap/

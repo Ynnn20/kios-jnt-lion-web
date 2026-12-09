@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { beranda } from "@/lib/auth";
 import { ambilPeran } from "@/lib/peran";
 import Nav from "./nav";
+import Pengingat from "./pengingat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,6 +24,8 @@ const MENU = {
     { href: "/setor", label: "Setor" },
     { href: "/kas", label: "Kas" },
     { href: "/retur", label: "Retur" },
+    { href: "/rekap", label: "Rekap manual" },
+    { href: "/tarif", label: "Tarif" },
   ],
   sprinter: [
     { href: "/kas", label: "Kas Harian" },
@@ -37,7 +40,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id">
       <body className={peran ? "ada-menu" : undefined}>
         {peran && <Nav menu={MENU[peran]} beranda={beranda(peran)} label={peran === "owner" ? "Owner" : "Sprinter"} />}
-        <main>{children}</main>
+        <main>
+          {peran && <Pengingat />}
+          {children}
+        </main>
       </body>
     </html>
   );

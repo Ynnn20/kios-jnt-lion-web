@@ -82,7 +82,18 @@ nav .keluar button:hover { background: rgb(255 255 255 / 0.22); }
 .login .error { margin: 0; }
 @media (prefers-reduced-motion: reduce) { nav { transition: none; } }
 
-main { max-width: 720px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+/* Isi halaman rata kiri (tidak di tengah), melebar sampai 1100px; form dibatasi supaya tidak terlalu panjang. */
+main { max-width: 1100px; padding: 1rem 1rem 3rem; }
+main form { max-width: 760px; }
+@media (min-width: 900px) { main { padding: 1.5rem 2.5rem 3rem; } }
+
+/* Layar lebar: form di kiri, daftar/riwayat di kanan; kartu daftar (retur, setoran) jadi grid. */
+.dua-kolom { display: grid; gap: 0 2rem; }
+@media (min-width: 1200px) {
+  .dua-kolom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .daftar { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
+}
+@media (min-width: 600px) { .status-kios button:not(.sekunder) { width: auto; padding: 0.55rem 1.5rem; } }
 h1 { font-size: 1.35rem; margin: 0.5rem 0 0.1rem; }
 .sub { color: var(--redup); margin: 0 0 1rem; font-size: 0.95rem; }
 h2 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; }
@@ -162,13 +173,45 @@ a.tombol:hover { border-color: var(--merah); }
 .bulan a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--teks); text-decoration: none; font-size: 1.5rem; }
 .bulan a:hover { background: var(--latar); }
 
-/* Pengingat jadwal & denda */
-.pengingat { background: var(--kartu); border-radius: var(--radius); box-shadow: var(--bayang); padding: 0.75rem 1rem; margin-bottom: 1rem; border-left: 4px solid var(--oranye); }
-.pengingat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+/* Pengingat jadwal & denda (di atas semua halaman) */
+.pengingat { margin: 0 0 1rem; border-left: 4px solid var(--oranye); }
+.pengingat summary { justify-content: flex-start; gap: 0.6rem; padding: 0.65rem 1rem; font-size: 0.92rem; }
+.pengingat .ringkas { flex: 1; min-width: 0; }
+.pengingat .lihat { color: var(--redup); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.pengingat[open] .lihat { display: none; }
+.pengingat ul { list-style: none; margin: 0; padding: 0.75rem 1rem 0; display: grid; gap: 0.3rem; }
+.pengingat p { padding: 0 1rem 0.85rem; }
 .pengingat li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
 .pengingat li b { font-variant-numeric: tabular-nums; min-width: 3rem; }
 .pengingat li.lewat { color: var(--redup); }
 .pengingat li.berikut { font-weight: 700; }
 .pengingat p { margin: 0.6rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--merah); }
+
+/* Rincian per minggu (PP_CASH) & per bulan (VIP) di kartu dashboard */
+.card details.per-bulan { margin: 0.75rem 0 0; background: none; box-shadow: none; border-top: 1px solid var(--garis); border-radius: 0; }
+.card details.per-bulan summary { padding: 0.6rem 0 0.2rem; font-size: 0.85rem; color: var(--redup); }
+.card details.per-bulan[open] summary { border-bottom: 0; }
+.card details.per-bulan table { font-size: 0.8rem; margin-top: 0.4rem; }
+.card details.per-bulan th { font-size: 0.68rem; }
+.card details.per-bulan td, .card details.per-bulan th { padding: 0.4rem 0.2rem; white-space: nowrap; }
+.card details.per-bulan td:first-child, .card details.per-bulan th:first-child { padding-left: 0; white-space: normal; }
+.card details.per-bulan td:last-child, .card details.per-bulan th:last-child { padding-right: 0; }
+.card details.per-bulan th:not(:first-child) { text-align: right; }
+
+/* Isian dengan satuan (Rp … / … %) di halaman Tarif */
+.isian-satuan { display: flex; align-items: center; gap: 0.5rem; color: var(--teks); font-size: 0.95rem; }
+.isian-satuan input { flex: 1; }
+
+/* Rekap manual */
+label small { font-weight: 400; }
+button:disabled { opacity: 0.6; cursor: wait; }
+button.sekunder { background: none; color: var(--teks); border: 1px solid var(--garis); font-weight: 600; }
+button.sekunder:hover { background: var(--latar); }
+.hasil-rekap { margin-top: 0.75rem; background: var(--kartu); border-radius: var(--radius); box-shadow: var(--bayang); padding: 1rem; }
+.hasil-rekap pre { padding: 0.75rem; background: var(--latar); border-radius: 8px; max-height: 26rem; overflow: auto; }
+.aksi-rekap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.aksi-rekap a.tombol { flex: 1 1 12rem; }
+.aksi-rekap button { width: auto; flex: 1 1 8rem; }
+.peringatan { margin: 0 0 0.6rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.85rem; color: var(--tunggu); background: var(--tunggu-latar); }
 
 .error { color: var(--merah); background: var(--error-latar); padding: 0.75rem 1rem; border-radius: var(--radius); }
