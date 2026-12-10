@@ -21,6 +21,8 @@ export default async function Beranda() {
   const total = (jenis: string, metode?: string) =>
     (kas.data ?? []).filter((r) => r.jenis === jenis && (!metode || r.metode === metode)).reduce((s, r) => s + Number(r.nominal), 0);
 
+  const sisa = total("masuk") - total("keluar");
+
   const perLangkah = (l: string) => retur.paket.filter((p) => langkah(p.kios) === l).length;
   const namaStok = (s: string) => (stok.data ?? []).filter((b) => b.diubah_at && b.status === s).map((b) => b.nama as string);
   const [habis, menipis] = [namaStok("habis"), namaStok("menipis")];
@@ -45,22 +47,18 @@ export default async function Beranda() {
         <section className="panel jnt">
           <div className="panel-kepala">
             <h2>Kas hari ini</h2>
-            <strong>{rupiah(total("masuk"))}</strong>
-            <small>Uang masuk dari {(kas.data ?? []).filter((r) => r.jenis === "masuk").length} transaksi</small>
+            <strong>{sisa < 0 ? "−" : ""}{rupiah(Math.abs(sisa))}</strong>
+            <small>Uang masuk, sudah dikurangi pengeluaran</small>
           </div>
           <div className="panel-isi">
-            <div className="panel-angka tiga">
+            <div className="panel-angka">
               <div>
-                <small>Tunai</small>
+                <small>Tunai masuk</small>
                 <b>{rupiah(total("masuk", "tunai"))}</b>
               </div>
               <div>
-                <small>QRIS</small>
+                <small>QRIS masuk</small>
                 <b>{rupiah(total("masuk", "qris"))}</b>
-              </div>
-              <div>
-                <small>Pengeluaran</small>
-                <b className={total("keluar") > 0 ? "keluar" : undefined}>{rupiah(total("keluar"))}</b>
               </div>
             </div>
             <Link href="/kas" className="tombol">Catat transaksi</Link>

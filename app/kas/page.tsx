@@ -76,6 +76,8 @@ export default async function Kas() {
 
   const LAYANAN = { jnt: "J&T", lion: "Lion", umum: "Umum" } as Record<string, string>;
   const owner = (await ambilPeran()) === "owner";
+  // Sprinter melihat sisa uang (masuk − pengeluaran); owner melihat uang masuk apa adanya.
+  const masuk = owner ? total("masuk") : total("masuk") - total("keluar");
 
   return (
     <>
@@ -84,12 +86,15 @@ export default async function Kas() {
       <div className="cards">
         <div className="card hijau">
           <div className="label">Uang masuk</div>
-          <b>{rupiah(total("masuk"))}</b>
+          <b className={masuk < 0 ? "keluar" : undefined}>{masuk < 0 ? "−" : ""}{rupiah(Math.abs(masuk))}</b>
+          {!owner && <small>Sudah dikurangi pengeluaran</small>}
         </div>
-        <div className="card merah">
-          <div className="label">Pengeluaran</div>
-          <b>{rupiah(total("keluar"))}</b>
-        </div>
+        {owner && (
+          <div className="card merah">
+            <div className="label">Pengeluaran</div>
+            <b>{rupiah(total("keluar"))}</b>
+          </div>
+        )}
       </div>
       {owner && (
         <p className="aksi">

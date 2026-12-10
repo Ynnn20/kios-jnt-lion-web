@@ -30,6 +30,7 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 - `/beranda` (halaman awal sprinter): kas hari ini + tugas tertunda (retur & stok).
 - `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", "). Form di `app/kas/form.tsx`:
   tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
+  Kartu "Uang masuk" untuk sprinter (juga di `/beranda`) = masuk − pengeluaran; untuk owner tetap uang masuk kotor. Kartu "Pengeluaran" hanya untuk owner.
   Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.
 - `/kas/riwayat?bulan=YYYY-MM` (owner): ringkasan kas per bulan, per layanan/metode, per hari (`lib/kas.ts`), dan daftar transaksi yang dihapus.
 - `/retur` (owner & sprinter): tugas retur per langkah (Belum sampai → Di kios → Dihubungi → Selesai/diambil seller), cari resi,
