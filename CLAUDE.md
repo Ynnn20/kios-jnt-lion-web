@@ -30,7 +30,7 @@ Bahasa UI dan komentar: Bahasa Indonesia. Zona waktu selalu **Asia/Jakarta** (`h
 - `/beranda` (halaman awal sprinter): kas hari ini + tugas tertunda (retur & stok).
 - `/kas` (owner & sprinter): input kas harian ke `kas_harian` (termasuk `no_resi`, bisa beberapa dipisah ", "). Form di `app/kas/form.tsx`:
   tombol terkunci + loading saat menyimpan, dan kolom unik `kunci` (uuid dari browser) menolak kiriman ulang supaya tidak dobel.
-  Scan resi: foto label dibaca di HP (`app/kas/pindai.ts`: barcode zxing-wasm, tulisan tesseract.js; aturan di `lib/pindai.ts`). Harga J&T = "IDR",
+  Scan resi: kamera langsung (`app/kas/kamera.tsx`, harga harus terbaca sama 2×) atau foto, dibaca di HP (`app/kas/pindai.ts`: barcode zxing-wasm, tulisan tesseract.js; aturan di `lib/pindai.ts`). Harga J&T = "IDR",
   Lion = "Total Biaya Rp" yang cocok dengan B. Kirim + B. Lainnya (nol di resi Lion bercoret, sering salah baca). Filenya disalin `scripts/salin-pindai.mjs` ke `public/pindai/` (tidak di-commit) sebelum dev/build.
   Kartu "Uang masuk" untuk sprinter (juga di `/beranda`) = masuk − pengeluaran; untuk owner tetap uang masuk kotor. Kartu "Pengeluaran" hanya untuk owner.
   Hapus transaksi = isi `dihapus_at`/`dihapus_oleh` (sprinter hanya hari ini); semua query total wajib menyaring `dihapus_at is null`.

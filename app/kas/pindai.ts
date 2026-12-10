@@ -18,8 +18,8 @@ export function siapkanPindai() {
 }
 
 // Sisi panjang dijadikan 1600–2200 px: cukup tajam untuk dibaca, tidak terlalu berat di HP.
-async function keKanvas(file: Blob) {
-  const gambar = await createImageBitmap(file);
+async function keKanvas(sumber: Blob | HTMLVideoElement) {
+  const gambar = await createImageBitmap(sumber);
   const panjang = Math.max(gambar.width, gambar.height);
   const skala = Math.min(Math.max(panjang, 1600), 2200) / panjang;
   const kanvas = document.createElement("canvas");
@@ -49,9 +49,9 @@ function putar(asal: HTMLCanvasElement, derajat: number) {
   return k;
 }
 
-// Nomor resi dari barcode. Melempar Error dengan pesan untuk pengguna kalau tidak ketemu.
-export async function bacaResi(file: Blob) {
-  const [{ kanvas, data }, zxing] = await Promise.all([keKanvas(file), import("zxing-wasm/reader")]);
+// Nomor resi dari barcode di foto atau gambar kamera. Melempar Error dengan pesan untuk pengguna kalau tidak ketemu.
+export async function bacaResi(sumber: Blob | HTMLVideoElement) {
+  const [{ kanvas, data }, zxing] = await Promise.all([keKanvas(sumber), import("zxing-wasm/reader")]);
   zxing.prepareZXingModule({ overrides: { locateFile: (p: string, awal: string) => (p.endsWith(".wasm") ? `${ASAL}/${p}` : awal + p) } });
   const hasil = await zxing.readBarcodes(data, { formats: ["Code128"], tryHarder: true, maxNumberOfSymbols: 10 });
   const resi = pilihResi(hasil.map((h) => h.text));

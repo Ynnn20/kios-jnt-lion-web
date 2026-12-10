@@ -103,10 +103,21 @@ pre { margin: 0; padding: 0.75rem 1rem 1rem; white-space: pre-wrap; font-family:
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; background: var(--kartu); padding: 1rem; border-radius: var(--radius); box-shadow: var(--bayang); }
 form .penuh { grid-column: 1 / -1; }
 fieldset { display: contents; }
-.pindai { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 52px; border-radius: 8px; border: 1.5px dashed var(--lion-batang); color: var(--teks); font-size: 1rem; font-weight: 700; cursor: pointer; }
-.pindai:hover { background: var(--kepala); }
+button.pindai { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 56px; background: var(--lion); font-size: 1rem; }
+button.pindai:hover { background: #183f78; }
+.pakai-foto { position: relative; justify-self: center; padding: 0.3rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pakai-foto:focus-within { outline: 2px solid var(--lion-batang); border-radius: 4px; }
+.kamera { width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+.kamera[open] { display: flex; flex-direction: column; }
+.layar-kamera { position: relative; flex: 1; min-height: 0; }
+.layar-kamera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.bidik { position: absolute; inset: 5%; border: 3px solid rgb(255 255 255 / 0.7); border-radius: 16px; }
+.bidik.dapat { border-color: var(--hijau); }
+.bawah-kamera { padding: 1rem max(1rem, env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); background: var(--menu); }
+.bawah-kamera p { margin: 0 0 0.75rem; text-align: center; font-size: 0.95rem; }
+.bawah-kamera p b { display: block; font-size: 1.1rem; color: var(--hijau); }
+.tombol-kamera { display: flex; gap: 0.5rem; max-width: 560px; margin: 0 auto; }
 .pilih-harga { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
-.pindai:focus-within { outline: 2px solid var(--lion-batang); outline-offset: 2px; }
 fieldset:disabled label { opacity: 0.6; }
 form [role="status"]:empty { display: none; }
 form [role="status"] p { margin: 0; }

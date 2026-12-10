@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { rupiah } from "@/lib/rupiah";
+import Kamera, { type HasilPindai } from "./kamera";
 import { bacaResi, bacaTulisan, siapkanPindai } from "./pindai";
 
 export type HasilSimpan = { status: "ok" | "sudah" } | { status: "gagal"; pesan: string };
@@ -17,6 +18,7 @@ function kunciBaru() {
 
 export default function FormKas({ simpan }: { simpan: (form: FormData) => Promise<HasilSimpan> }) {
   const [menyimpan, mulai] = useTransition();
+  const [kamera, setKamera] = useState(false);
   const [pindai, setPindai] = useState<"resi" | "harga" | null>(null);
   const [infoPindai, setInfoPindai] = useState<{ jenis: "berhasil" | "peringatan" | "error"; teks: string } | null>(null);
   // Harga yang masih meragukan: sprinter memilih yang sesuai resi.
@@ -34,47 +36,49 @@ export default function FormKas({ simpan }: { simpan: (form: FormData) => Promis
     if (nominal) nominal.value = String(Number(nominal.value) + n);
   }
 
-  // Foto resi → isi nomor resi, layanan, dan nominal. Beberapa resi: foto satu per satu, nominalnya dijumlah.
+  const daftarResi = () =>
+    (formRef.current?.elements.namedItem("no_resi") as HTMLInputElement).value.toUpperCase().split(/[\s,;]+/).filter(Boolean);
+
+  // Hasil scan → isi nomor resi, layanan, dan nominal. Beberapa resi: scan satu per satu, nominalnya dijumlah.
+  function pakaiHasil({ resi, layanan, harga, bulanan }: HasilPindai) {
+    const el = formRef.current;
+    if (!el) return;
+    const isian = (n: string) => el.elements.namedItem(n) as HTMLInputElement;
+    const daftar = daftarResi();
+    setPilihan([]);
+    if (daftar.includes(resi)) return setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} sudah di-scan.` });
+    const campur = daftar.length > 0 && isian("layanan").value !== layanan ? " Resi J&T dan Lion sebaiknya dicatat terpisah." : "";
+    isian("no_resi").value = [...daftar, resi].join(", ");
+    if (daftar.length === 0) isian("layanan").value = layanan;
+    const tambahan = `${bulanan ? " Resi ini BULANAN, biasanya tidak dibayar di loket." : ""}${campur}`;
+    if (harga.length > 1) {
+      setPilihan(harga);
+      setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} terbaca.${tambahan} Pilih harga yang tertulis di resi:` });
+    } else if (harga.length === 0) {
+      setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} terbaca. ${daftar.length ? "Tambahkan harganya ke nominal" : "Ketik harganya"}.${tambahan}` });
+    } else {
+      tambahNominal(harga[0]);
+      const teks = `${resi}: ${rupiah(harga[0])}. Cocokkan dulu dengan resinya.`;
+      setInfoPindai(tambahan ? { jenis: "peringatan", teks: teks + tambahan } : { jenis: "berhasil", teks: `✓ ${teks}` });
+    }
+  }
+
+  // Cadangan kalau kamera langsung tidak bisa dibuka: ambil/pilih foto.
   async function pindaiFoto(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // supaya foto yang sama bisa dipilih lagi
-    const el = formRef.current;
-    if (!file || !el) return;
-    const isian = (n: string) => el.elements.namedItem(n) as HTMLInputElement;
+    if (!file) return;
     setInfoPindai(null);
     setPilihan([]);
     setPindai("resi");
-    let nomor = "";
     try {
       const { resi, layanan, kanvas } = await bacaResi(file);
-      nomor = resi;
-      const daftar = isian("no_resi").value.toUpperCase().split(/[\s,;]+/).filter(Boolean);
-      if (daftar.includes(resi)) {
-        setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} sudah di-scan.` });
-        return;
-      }
-      const bedaLayanan = daftar.length > 0 && isian("layanan").value !== layanan;
-      isian("no_resi").value = [...daftar, resi].join(", ");
-      if (daftar.length === 0) isian("layanan").value = layanan;
       setPindai("harga");
-      const { harga, bulanan } = await bacaTulisan(kanvas, layanan);
-      const campur = bedaLayanan ? " Resi J&T dan Lion sebaiknya dicatat terpisah." : "";
-      if (harga.length > 1) {
-        setPilihan(harga);
-        setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} terbaca. Pilih harga yang tertulis di resi:${campur}` });
-        return;
-      }
-      if (harga.length === 0) {
-        setInfoPindai({ jenis: "peringatan", teks: `Resi ${resi} terbaca, tapi harganya tidak. ${daftar.length ? "Tambahkan harganya ke nominal" : "Ketik harganya"}.${campur}` });
-        return;
-      }
-      tambahNominal(harga[0]);
-      const teks = `${resi}: ${rupiah(harga[0])}. Cocokkan dulu dengan resinya.`;
-      if (bulanan || campur) setInfoPindai({ jenis: "peringatan", teks: `${teks}${bulanan ? " Resi ini BULANAN, biasanya tidak dibayar di loket." : ""}${campur}` });
-      else setInfoPindai({ jenis: "berhasil", teks: `✓ ${teks}` });
+      // Gagal memuat pembaca harga (koneksi putus): nomor resinya tetap dipakai.
+      const baca = daftarResi().includes(resi) ? null : await bacaTulisan(kanvas, layanan).catch(() => null);
+      pakaiHasil({ resi, layanan, harga: baca?.harga ?? [], bulanan: baca?.bulanan ?? false });
     } catch (err) {
-      const pesan = err instanceof Error && !nomor ? err.message : "Pembaca harga gagal dimuat. Nomor resi sudah terisi, ketik harganya.";
-      setInfoPindai({ jenis: nomor ? "peringatan" : "error", teks: pesan });
+      setInfoPindai({ jenis: "error", teks: err instanceof Error ? err.message : "Foto tidak bisa dibaca." });
     } finally {
       setPindai(null);
     }
@@ -119,20 +123,32 @@ export default function FormKas({ simpan }: { simpan: (form: FormData) => Promis
   }
 
   return (
+    <>
     <form ref={formRef} onSubmit={kirim} aria-busy={menyimpan || pindai !== null}>
       <fieldset disabled={menyimpan || pindai !== null}>
-        <label className="pindai penuh">
+        <button
+          type="button"
+          className="pindai penuh"
+          onClick={() => {
+            setInfoPindai(null);
+            void siapkanPindai().catch(() => {}); // unduh pembaca harga selagi kamera dibuka
+            setKamera(true);
+          }}
+        >
           {pindai ? (
             <><span className="putar" aria-hidden="true" />{pindai === "resi" ? "Membaca barcode…" : "Membaca harga…"}</>
           ) : (
             <>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7" />
+                <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 8v8M12 8v8M16 8v8" />
               </svg>
               Scan resi
             </>
           )}
-          <input type="file" accept="image/*" capture="environment" className="sr" onClick={() => void siapkanPindai().catch(() => {})} onChange={pindaiFoto} />
+        </button>
+        <label className="pakai-foto penuh">
+          Kamera tidak bisa? Pakai foto
+          <input type="file" accept="image/*" className="sr" onClick={() => void siapkanPindai().catch(() => {})} onChange={pindaiFoto} />
         </label>
         <div className="penuh" role="status">
           {infoPindai && <p className={infoPindai.jenis}>{infoPindai.teks}</p>}
@@ -217,5 +233,16 @@ export default function FormKas({ simpan }: { simpan: (form: FormData) => Promis
           : info && <p className={info.jenis === "ok" ? "berhasil" : info.jenis}>{info.teks}</p>}
       </div>
     </form>
+    {kamera && (
+      <Kamera
+        onHasil={(h) => {
+          setKamera(false);
+          pakaiHasil(h);
+        }}
+        onTutup={() => setKamera(false)}
+        selesaiDulu={(resi) => daftarResi().includes(resi)}
+      />
+    )}
+    </>
   );
 }
